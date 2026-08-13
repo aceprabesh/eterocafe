@@ -5,14 +5,14 @@ import { Suspense } from 'react'
 import { CoffeeLounge } from './scenes/CoffeeLounge'
 import { PlayerController } from './player/PlayerController'
 import { InteractionManager } from './interactions/InteractionManager'
-import { Lighting } from './environment/Lighting'
 import { HeldCup } from './objects/Cup'
-
-interface SceneCanvasProps {
-  quality?: 'low' | 'medium' | 'high' | 'auto'
-}
+import { Rain } from './effects/RainEffect'
+import { Lighting } from './environment/Lighting'
+import { useUIStore } from '@coffee-break/game-state'
 
 function SceneContent() {
+  const mood = useUIStore((s) => s.mood)
+
   return (
     <>
       <Lighting />
@@ -20,8 +20,13 @@ function SceneContent() {
       <PlayerController />
       <InteractionManager />
       <HeldCup />
+      <Rain visible={mood === 'rainy'} />
     </>
   )
+}
+
+interface SceneCanvasProps {
+  quality?: 'low' | 'medium' | 'high' | 'auto'
 }
 
 export function SceneCanvas({ quality = 'medium' }: SceneCanvasProps) {
