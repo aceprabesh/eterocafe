@@ -25,7 +25,7 @@ export function CoffeeLounge() {
 
       {/* Seating Area */}
       <Sofa position={[3, 0, 2]} rotation={[0, Math.PI, 0]} />
-      <Table position={[0, 0, 2]} />
+      <Table position={[0, 0, 2]} id="coffee-table" />
       <Chair position={[-1.5, 0, 2]} rotation={[0, Math.PI / 2, 0]} id="chair-left" />
       <Chair position={[1.5, 0, 2]} rotation={[0, -Math.PI / 2, 0]} id="chair-right" />
 

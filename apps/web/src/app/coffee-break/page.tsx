@@ -62,6 +62,26 @@ export default function CoffeeBreakPage() {
     }
   }, [coffeeState, setInteracting])
 
+  // ESC key handler for recovery
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.code === 'Escape') {
+        // Close settings if open
+        if (settingsOpen) {
+          setSettingsOpen(false)
+        }
+        // Close coffee selection if open
+        if (showCoffeeSelection) {
+          setShowCoffeeSelection(false)
+          setInteracting(false)
+        }
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [settingsOpen, showCoffeeSelection, setSettingsOpen, setInteracting])
+
   // Simulate loading progress
   useEffect(() => {
     if (!isLoading) return
