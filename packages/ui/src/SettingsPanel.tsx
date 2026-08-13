@@ -3,6 +3,7 @@
 import { useUIStore } from '@coffee-break/game-state'
 import { useAudioStore } from '@coffee-break/audio'
 import type { MusicStation } from '@coffee-break/audio'
+import type { EnvironmentMood } from '@coffee-break/game-state'
 
 const STATIONS: { id: MusicStation; label: string }[] = [
   { id: 'Coffee House', label: '☕ Coffee House' },
@@ -13,12 +14,18 @@ const STATIONS: { id: MusicStation; label: string }[] = [
   { id: 'Late Night', label: '🌙 Late Night' },
 ]
 
+const MOODS: { id: EnvironmentMood; label: string; description: string }[] = [
+  { id: 'morning', label: '🌅 Morning', description: 'Bright and fresh' },
+  { id: 'rainy', label: '🌧️ Rainy', description: 'Cozy and calm' },
+  { id: 'night', label: '🌙 Night', description: 'Warm and relaxing' },
+]
+
 interface SettingsPanelProps {
   onClose: () => void
 }
 
 export function SettingsPanel({ onClose }: SettingsPanelProps) {
-  const { quality, setQuality } = useUIStore()
+  const { quality, setQuality, mood, setMood } = useUIStore()
   const { musicVolume, sfxVolume, setMusicVolume, setSfxVolume, currentStation, setCurrentStation } = useAudioStore()
 
   return (
@@ -37,6 +44,31 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
         </div>
 
         <div className="space-y-6">
+          {/* Environment Mood */}
+          <div>
+            <label className="mb-2 block text-sm font-medium text-brand-secondary">Environment</label>
+            <div className="grid grid-cols-3 gap-2">
+              {MOODS.map((m) => (
+                <button
+                  key={m.id}
+                  onClick={() => setMood(m.id)}
+                  className={`
+                    rounded-lg p-3 text-center transition-all
+                    ${mood === m.id
+                      ? 'bg-brand-accent text-white shadow-lg'
+                      : 'bg-brand-secondary/5 text-brand-primary hover:bg-brand-secondary/10'
+                    }
+                  `}
+                >
+                  <div className="text-lg font-medium">{m.label}</div>
+                  <div className={`text-xs ${mood === m.id ? 'text-white/70' : 'text-brand-secondary/60'}`}>
+                    {m.description}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Music Station */}
           <div>
             <label className="mb-2 block text-sm font-medium text-brand-secondary">Music Station</label>

@@ -6,6 +6,7 @@ import { CoffeeLounge } from './scenes/CoffeeLounge'
 import { PlayerController } from './player/PlayerController'
 import { InteractionManager } from './interactions/InteractionManager'
 import { Lighting } from './environment/Lighting'
+import { HeldCup } from './objects/Cup'
 
 interface SceneCanvasProps {
   quality?: 'low' | 'medium' | 'high' | 'auto'
@@ -18,6 +19,7 @@ function SceneContent() {
       <CoffeeLounge />
       <PlayerController />
       <InteractionManager />
+      <HeldCup />
     </>
   )
 }

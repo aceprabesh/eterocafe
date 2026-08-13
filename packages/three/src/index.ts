@@ -10,6 +10,7 @@ export { InteractionManager } from './interactions/InteractionManager'
 
 // Objects
 export { CoffeeMachine } from './objects/CoffeeMachine'
+export { Cup, HeldCup } from './objects/Cup'
 export { Table } from './objects/Table'
 export { Sofa } from './objects/Sofa'
 export { Radio } from './objects/Radio'

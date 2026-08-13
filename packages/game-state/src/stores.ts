@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { UIState, GameState } from './types'
+import type { UIState, GameState, EnvironmentMood } from './types'
 
 export const useUIStore = create<UIState>()(
   persist(
@@ -10,15 +10,17 @@ export const useUIStore = create<UIState>()(
       currentScreen: 'landing',
       settingsOpen: false,
       quality: 'medium',
+      mood: 'morning',
       setLoading: (isLoading: boolean) => set({ isLoading }),
       setLoadingProgress: (loadingProgress: number) => set({ loadingProgress }),
       setCurrentScreen: (currentScreen: 'landing' | 'coffee-break') => set({ currentScreen }),
       setSettingsOpen: (settingsOpen: boolean) => set({ settingsOpen }),
       setQuality: (quality: 'low' | 'medium' | 'high' | 'auto') => set({ quality }),
+      setMood: (mood: EnvironmentMood) => set({ mood }),
     }),
     {
       name: 'coffee-break-ui',
-      partialize: (state) => ({ quality: state.quality }),
+      partialize: (state) => ({ quality: state.quality, mood: state.mood }),
     }
   )
 )

@@ -1,14 +1,18 @@
+export type EnvironmentMood = 'morning' | 'rainy' | 'night'
+
 export interface UIState {
   isLoading: boolean
   loadingProgress: number
   currentScreen: 'landing' | 'coffee-break'
   settingsOpen: boolean
   quality: 'low' | 'medium' | 'high' | 'auto'
+  mood: EnvironmentMood
   setLoading: (isLoading: boolean) => void
   setLoadingProgress: (progress: number) => void
   setCurrentScreen: (screen: 'landing' | 'coffee-break') => void
   setSettingsOpen: (open: boolean) => void
   setQuality: (quality: 'low' | 'medium' | 'high' | 'auto') => void
+  setMood: (mood: EnvironmentMood) => void
 }
 
 export interface GameState {

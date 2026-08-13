@@ -2,9 +2,9 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import dynamic from 'next/dynamic'
-import { useUIStore, useGameStore } from '@coffee-break/game-state'
+import { useUIStore, useGameStore, useCoffeeStore } from '@coffee-break/game-state'
 import { useAudioStore } from '@coffee-break/audio'
-import { LoadingScreen, InteractionPrompt, SettingsPanel } from '@coffee-break/ui'
+import { LoadingScreen, InteractionPrompt, SettingsPanel, CoffeeSelection } from '@coffee-break/ui'
 
 // Dynamically import the 3D scene to avoid SSR issues
 const SceneCanvas = dynamic(
@@ -16,10 +16,51 @@ export default function CoffeeBreakPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [loadingProgress, setLoadingProgress] = useState(0)
   const [showContent, setShowContent] = useState(false)
+  const [showCoffeeSelection, setShowCoffeeSelection] = useState(false)
 
   const { settingsOpen, setSettingsOpen, quality } = useUIStore()
-  const { interactionTarget } = useGameStore()
+  const { interactionTarget, setInteracting } = useGameStore()
+  const coffeeState = useCoffeeStore((s) => s.state)
   const { currentTrack, isPlaying } = useAudioStore()
+
+  // Handle coffee machine interaction
+  useEffect(() => {
+    if (interactionTarget === 'coffee-machine' && coffeeState === 'idle') {
+      // Player pressed E on coffee machine - open selection
+    }
+  }, [interactionTarget, coffeeState])
+
+  // Handle brewing progress - automatically transition states
+  useEffect(() => {
+    if (coffeeState === 'preparing') {
+      const drink = useCoffeeStore.getState().selectedDrink
+      if (drink) {
+        const duration = useCoffeeStore.getState().progress >= 100 ? 0 : 2000 // quick completion for demo
+        const timer = setTimeout(() => {
+          useCoffeeStore.getState().completePouring()
+        }, duration)
+        return () => clearTimeout(timer)
+      }
+    }
+  }, [coffeeState])
+
+  // Open coffee selection when player interacts with coffee machine
+  useEffect(() => {
+    if (interactionTarget === 'coffee-machine') {
+      setShowCoffeeSelection(true)
+      setInteracting(true)
+    }
+  }, [interactionTarget, setInteracting])
+
+  // Close coffee selection
+  const handleCloseCoffeeSelection = useCallback(() => {
+    setShowCoffeeSelection(false)
+    setInteracting(false)
+    // If brewing was cancelled or not started, reset
+    if (coffeeState !== 'ready' && coffeeState !== 'pickedUp' && coffeeState !== 'placed') {
+      useCoffeeStore.getState().reset()
+    }
+  }, [coffeeState, setInteracting])
 
   // Simulate loading progress
   useEffect(() => {
@@ -57,6 +98,24 @@ export default function CoffeeBreakPage() {
     return <LoadingScreen progress={loadingProgress} onComplete={handleLoadingComplete} />
   }
 
+  // Get interaction prompt label
+  const getPromptLabel = () => {
+    if (coffeeState === 'ready') return 'Pick Up Coffee'
+    if (coffeeState === 'placed') return 'Drink Coffee'
+    switch (interactionTarget) {
+      case 'coffee-machine':
+        return 'Use Coffee Machine'
+      case 'radio':
+        return 'Toggle Radio'
+      case 'sofa':
+        return 'Sit'
+      case 'chair':
+        return 'Sit'
+      default:
+        return ''
+    }
+  }
+
   return (
     <div className="fixed inset-0 bg-brand-primary">
       {/* 3D Scene */}
@@ -74,6 +133,26 @@ export default function CoffeeBreakPage() {
           </div>
 
           <div className="pointer-events-auto flex items-center gap-3">
+            {/* Coffee state indicator */}
+            {coffeeState !== 'idle' && coffeeState !== 'selecting' && (
+              <div className="hidden items-center gap-2 rounded-full bg-brand-primary/80 px-4 py-2 backdrop-blur-sm md:flex">
+                <div className={`h-2 w-2 rounded-full ${
+                  coffeeState === 'ready' ? 'bg-green-500' :
+                  coffeeState === 'pickedUp' ? 'bg-yellow-500' :
+                  coffeeState === 'placed' ? 'bg-blue-500' :
+                  coffeeState === 'consumed' ? 'bg-gray-500' :
+                  'bg-brand-accent animate-pulse'
+                }`} />
+                <span className="text-sm text-brand-cream/80">
+                  {coffeeState === 'ready' ? 'Coffee Ready!' :
+                   coffeeState === 'pickedUp' ? 'Holding Coffee' :
+                   coffeeState === 'placed' ? 'Coffee Placed' :
+                   coffeeState === 'consumed' ? 'Coffee Finished' :
+                   'Brewing...'}
+                </span>
+              </div>
+            )}
+
             {/* Now playing indicator */}
             {isPlaying && currentTrack && (
               <div className="hidden items-center gap-2 rounded-full bg-brand-primary/80 px-4 py-2 backdrop-blur-sm md:flex">
@@ -97,8 +176,8 @@ export default function CoffeeBreakPage() {
 
         {/* Interaction prompt */}
         <InteractionPrompt
-          label={interactionTarget === 'coffee-machine' ? 'Use Coffee Machine' : interactionTarget === 'radio' ? 'Toggle Radio' : ''}
-          visible={!!interactionTarget}
+          label={getPromptLabel()}
+          visible={!!interactionTarget && getPromptLabel() !== ''}
         />
 
         {/* Controls hint */}
@@ -119,6 +198,11 @@ export default function CoffeeBreakPage() {
 
       {/* Settings panel */}
       {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} />}
+
+      {/* Coffee selection modal */}
+      {showCoffeeSelection && (
+        <CoffeeSelection onClose={handleCloseCoffeeSelection} />
+      )}
     </div>
   )
 }
